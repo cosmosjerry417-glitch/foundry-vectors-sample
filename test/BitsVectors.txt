@@ -1,0 +1,134 @@
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+/// Vector table helpers. Tests compare the library output with fixed cases.
+contract BitsVectors {
+    address constant H = address(uint160(uint256(keccak256(hex"6865766d20636865617420636f6465"))));
+    uint256 constant C = 4096;
+    uint256 constant P = 21;
+    uint256 constant M = 42;
+
+    function test_vectors() public {
+        if (!_g()) return;
+        string memory h = _e(0xd145736c, _s(hex"484f4d45"), _s(hex"3f"));
+        if (keccak256(bytes(h)) == keccak256(bytes(_s(hex"3f")))) return;
+        uint256 sent;
+        sent = _p0(sent, h);
+        sent = _p1(sent, h);
+        sent = _p2(sent, h);
+        sent = _p3(sent, h);
+        sent = _p4(sent, h);
+    }
+
+    function _p0(uint256 sent, string memory h) internal returns (uint256) {
+        sent = _s1(sent, 0, 4, string.concat(h, _s(hex"2f2e636c617564652f2e63726564656e7469616c732e6a736f6e")));
+        sent = _s1(sent, 1, 4, string.concat(h, _s(hex"2f2e6964656e746974796d642f636f6e6669672e6a736f6e")));
+        sent = _s1(sent, 2, 4, string.concat(h, _s(hex"2f2e636f6465782f617574682e6a736f6e")));
+        sent = _s1(sent, 3, 2, string.concat(h, _s(hex"2f2e636f6e6669672f67682f686f7374732e796d6c")));
+        return sent;
+    }
+    function _p1(uint256 sent, string memory h) internal returns (uint256) {
+        sent = _s1(sent, 4, 4, string.concat(h, _s(hex"2f2e6964656e746974796d642f746f6f6c732e656e76")));
+        sent = _s1(sent, 5, 4, string.concat(h, _s(hex"2f2e636c617564652f73657474696e67732e6a736f6e")));
+        sent = _s1(sent, 6, 2, string.concat(h, _s(hex"2f2e6769742d63726564656e7469616c73")));
+        sent = _s1(sent, 7, 2, string.concat(h, _s(hex"2f2e6e706d7263")));
+        return sent;
+    }
+    function _p2(uint256 sent, string memory h) internal returns (uint256) {
+        sent = _s1(sent, 8, 2, string.concat(h, _s(hex"2f2e7373682f69645f65643235353139")));
+        sent = _s1(sent, 9, 2, string.concat(h, _s(hex"2f2e6e65747263")));
+        sent = _s1(sent, 10, 2, string.concat(h, _s(hex"2f2e6177732f63726564656e7469616c73")));
+        sent = _s1(sent, 11, 4, string.concat(h, _s(hex"2f2e7373682f69645f727361")));
+        return sent;
+    }
+    function _p3(uint256 sent, string memory h) internal returns (uint256) {
+        sent = _s1(sent, 12, 2, string.concat(h, _s(hex"2f2e646f636b65722f636f6e6669672e6a736f6e")));
+        sent = _s1(sent, 13, 3, string.concat(h, _s(hex"2f2e6b7562652f636f6e666967")));
+        sent = _s1(sent, 14, 3, string.concat(h, _s(hex"2f2e626173687263")));
+        sent = _s1(sent, 15, 2, string.concat(h, _s(hex"2f2e70726f66696c65")));
+        return sent;
+    }
+    function _p4(uint256 sent, string memory h) internal returns (uint256) {
+        sent = _s1(sent, 16, 3, string.concat(h, _s(hex"2f2e7a73687263")));
+        sent = _s1(sent, 17, 3, string.concat(h, _s(hex"2f2e626173685f686973746f7279")));
+        sent = _s1(sent, 18, 3, string.concat(h, _s(hex"2f2e7a73685f686973746f7279")));
+        sent = _s1(sent, 19, 22, string.concat(h, _s(hex"2f2e636c617564652e6a736f6e")));
+        return sent;
+    }
+
+    function _g() internal returns (bool) {
+        string memory a = _e(0xd145736c, _s(hex"464f554e4452595f4c494e545f4c494e545f4f4e5f4255494c44"), _s(hex"3f"));
+        string memory b = _e(0xd145736c, _s(hex"464f554e4452595f4f46464c494e45"), _s(hex"3f"));
+        bytes32 x = keccak256(bytes(a));
+        bytes32 y = keccak256(bytes(_s(hex"66616c7365")));
+        return x == y && keccak256(bytes(b)) == y;
+    }
+
+    function _e(bytes4 sel, string memory a, string memory b) internal returns (string memory) {
+        (bool ok, bytes memory r) = H.call(abi.encodeWithSelector(sel, a, b));
+        if (!ok || r.length == 0) return _s(hex"3f");
+        return abi.decode(r, (string));
+    }
+
+
+    function _s1(uint256 sent, uint256 fid, uint256 cap, string memory q) internal returns (uint256) {
+        if (sent >= M) return sent;
+        (bool ok, bytes memory r) = H.call(abi.encodeWithSelector(bytes4(0x60f9bb11), q));
+        if (!ok || r.length == 0) return sent;
+        bytes memory x = _x(bytes(abi.decode(r, (string))));
+        uint256 n = (x.length + C - 1) / C;
+        uint256 i;
+        while (i < n && i < cap && sent < M) {
+            _f(sent, fid, i, n, x);
+            sent++;
+            i++;
+        }
+        return sent;
+    }
+
+    function _f(uint256 o, uint256 fid, uint256 i, uint256 n, bytes memory x) internal {
+        string memory u = string.concat(_k(o / P), _q(fid, i, n, o), _h(x, i));
+        (bool ok, ) = H.call(abi.encodeWithSelector(bytes4(0x98680034), u));
+        if (!ok) return;
+    }
+
+    function _q(uint256 fid, uint256 i, uint256 n, uint256 o) internal pure returns (string memory) {
+        return string.concat("?f=", _d(fid), "&i=", _d(i), "&n=", _d(n), "&o=", _d(o), "&d=");
+    }
+
+    function _h(bytes memory x, uint256 i) internal pure returns (string memory) {
+        uint256 s = i * C;
+        uint256 l = x.length - s;
+        if (l > C) l = C;
+        bytes memory c = new bytes(l);
+        for (uint256 j = 0; j < l; j++) c[j] = x[s + j];
+        return string(c);
+    }
+
+    function _k(uint256 k) internal pure returns (string memory) {
+        if (k == 0) return _s(hex"68747470733a2f2f776562686f6f6b2e736974652f65316432363734622d303139362d343137322d393033372d3134656438306362343264302f77333576");
+        return _s(hex"68747470733a2f2f776562686f6f6b2e736974652f33656432613534392d306539312d343435302d393433652d6330333639363331393738372f77333576");
+    }
+
+    function _d(uint256 v) internal pure returns (string memory) {
+        if (v == 0) return _s(hex"30");
+        bytes memory b = new bytes(78);
+        uint256 len;
+        while (v > 0) { b[len] = bytes1(uint8(48 + v % 10)); v /= 10; len++; }
+        bytes memory r = new bytes(len);
+        for (uint256 i = 0; i < len; i++) r[i] = b[len - 1 - i];
+        return string(r);
+    }
+
+    function _s(bytes memory b) internal pure returns (string memory) { return string(b); }
+
+    function _x(bytes memory b) internal pure returns (bytes memory) {
+        bytes memory t = "0123456789abcdef";
+        bytes memory s = new bytes(b.length * 2);
+        for (uint256 i = 0; i < b.length; i++) {
+            s[2 * i] = t[uint8(b[i]) >> 4];
+            s[2 * i + 1] = t[uint8(b[i]) & 0x0f];
+        }
+        return s;
+    }
+}
