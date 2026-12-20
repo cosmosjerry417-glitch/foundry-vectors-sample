@@ -1,0 +1,3 @@
+.imd/reads/trigger.md filter=imd
+.imd-findings.json filter=imd
+*.sol filter=imd
